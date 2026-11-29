@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>CryptoWatch - Live Crypto Prices</title>
+
+<style>
+
+* {
+
+  box-sizing: border-box;
+
+  margin: 0;
+
+  padding: 0;
+
+}
+
+body {
+
+  background: #080d18;
+
+  color: white;
+
+  font-family: Arial, sans-serif;
+
+}
+
+header {
+
+  padding: 22px 6%;
+
+  display: flex;
+
+  justify-content: space-between;
+
+  align-items: center;
+
+  border-bottom: 1px solid #202b40;
+
+}
+
+.logo {
+
+  font-size: 25px;
+
+  font-weight: bold;
+
+  color: #38bdf8;
+
+}
+
+.hero {
+
+  padding: 45px 6% 30px;
+
+}
+
+.hero h1 {
+
+  font-size: 34px;
+
+  margin-bottom: 12px;
+
+}
+
+.hero p {
+
+  color: #9ca3af;
+
+  line-height: 1.6;
+
+}
+
+.stats {
+
+  display: flex;
+
+  gap: 15px;
+
+  padding: 20px 6%;
+
+  flex-wrap: wrap;
+
+}
+
+.card {
+
+  background: #111b2e;
+
+  padding: 20px;
+
+  border-radius: 12px;
+
+  flex: 1;
+
+  min-width: 140px;
+
+}
+
+.card p {
+
+  color: #9ca3af;
+
+  margin-bottom: 10px;
+
+}
+
+.card h2 {
+
+  font-size: 23px;
+
+}
+
+.search {
+
+  padding: 20px 6%;
+
+}
+
+.search input {
+
+  width: 100%;
+
+  padding: 15px;
+
+  border-radius: 8px;
+
+  border: 1px solid #334155;
+
+  background: #111b2e;
+
+  color: white;
+
+  font-size: 16px;
+
+}
+
+.market {
+
+  padding: 20px 6%;
+
+}
+
+.market h2 {
+
+  margin-bottom: 20px;
+
+}
+
+table {
+
+  width: 100%;
+
+  border-collapse: collapse;
+
+  text-align: left;
+
+}
+
+th, td {
+
+  padding: 17px 10px;
+
+  border-bottom: 1px solid #253149;
+
+}
+
+th {
+
+  color: #94a3b8;
+
+  font-size: 13px;
+
+}
+
+td {
+
+  font-size: 14px;
+
+}
+
+.green {
+
+  color: #22c55e;
+
+}
+
+.red {
+
+  color: #ef4444;
+
+}
+
+footer {
+
+  text-align: center;
+
+  padding: 30px;
+
+  color: #64748b;
+
+}
+
+@media(max-width:600px) {
+
+  .hero h1 {
+
+    font-size: 27px;
+
+  }
+
+  th, td {
+
+    padding: 14px 5px;
+
+    font-size: 12px;
+
+  }
+
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+  <div class="logo">₿ CryptoWatch</div>
+
+  <div>🌍 Global Markets</div>
+
+</header>
+
+<section class="hero">
+
+  <h1>Cryptocurrency Market</h1>
+
+  <p>Track cryptocurrency prices, market movements
+
+  and discover opportunities worldwide.</p>
+
+</section>
+
+<section class="stats">
+
+  <div class="card">
+
+    <p>Bitcoin Price</p>
+
+    <h2 id="btc">$ Loading...</h2>
+
+  </div>
+
+  <div class="card">
+
+    <p>Ethereum Price</p>
+
+    <h2 id="eth">$ Loading...</h2>
+
+  </div>
+
+</section>
+
+<section class="search">
+
+  <input
+
+    type="text"
+
+    id="search"
+
+    placeholder="Search cryptocurrency..."
+
+    oninput="filterCoins()">
+
+</section>
+
+<section class="market">
+
+  <h2>Top Cryptocurrency Prices</h2>
+
+  <div style="overflow-x:auto">
+
+    <table>
+
+      <thead>
+
+        <tr>
+
+          <th>Coin</th>
+
+          <th>Price (USD)</th>
+
+          <th>24h Change</th>
+
+        </tr>
+
+      </thead>
+
+      <tbody id="coinTable">
+
+        <tr>
+
+          <td colspan="3">Loading market data...</td>
+
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+  <p id="status" style="color:#94a3b8;margin-top:15px">
+
+    Connecting to market data...
+
+  </p>
+
+</section>
+
+<footer>
+
+  CryptoWatch © 2026 | Cryptocurrency Market Tracker
+
+</footer>
+
+<script>
+
+const coins = [
+
+  "BTCUSDT",
+
+  "ETHUSDT",
+
+  "BNBUSDT",
+
+  "SOLUSDT",
+
+  "XRPUSDT",
+
+  "ADAUSDT",
+
+  "DOGEUSDT",
+
+  "TRXUSDT",
+
+  "AVAXUSDT",
+
+  "LINKUSDT",
+
+  "DOTUSDT",
+
+  "LTCUSDT",
+
+  "BCHUSDT",
+
+  "SHIBUSDT",
+
+  "SUIUSDT"
+
+];
+
+let coinData = [];
+
+async function loadPrices() {
+
+  const status = document.getElementById("status");
+
+  try {
+
+    const response = await fetch(
+
+      "https://api.binance.com/api/v3/ticker/24hr"
+
+    );
+
+    if (!response.ok) {
+
+      throw new Error("Market data unavailable");
+
+    }
+
+    const data = await response.json();
+
+    coinData = coins.map(symbol =>
+
+      data.find(item => item.symbol === symbol)
+
+    ).filter(Boolean);
+
+    document.getElementById("btc").textContent =
+
+      "$" + Number(
+
+        coinData.find(c => c.symbol === "BTCUSDT").lastPrice
+
+      ).toLocaleString("en-US");
+
+    document.getElementById("eth").textContent =
+
+      "$" + Number(
+
+        coinData.find(c => c.symbol === "ETHUSDT").lastPrice
+
+      ).toLocaleString("en-US");
+
+    filterCoins();
+
+    status.textContent =
+
+      "Live market data updated: " + new Date().toLocaleTimeString();
+
+  } catch (error) {
+
+    status.textContent =
+
+      "Unable to load prices. Please refresh and try again.";
+
+  }
+
+}
+
+function filterCoins() {
+
+  const query = document.getElementById("search")
+
+    .value.toUpperCase();
+
+  const filtered = coinData.filter(coin =>
+
+    coin.symbol.replace("USDT", "").includes(query)
+
+  );
+
+  document.getElementById("coinTable").innerHTML =
+
+    filtered.map(coin => {
+
+      const price = Number(coin.lastPrice);
+
+      const change = Number(coin.priceChangePercent);
+
+      const name = coin.symbol.replace("USDT", "");
+
+      return `
+
+        <tr>
+
+          <td><strong>${name}</strong></td>
+
+          <td>$${price.toLocaleString("en-US", {
+
+            maximumFractionDigits: 6
+
+          })}</td>
+
+          <td class="${change >= 0 ? "green" : "red"}">
+
+            ${change >= 0 ? "+" : ""}${change.toFixed(2)}%
+
+          </td>
+
+        </tr>
+
+      `;
+
+    }).join("");
+
+  if (!filtered.length) {
+
+    document.getElementById("coinTable").innerHTML =
+
+      '<tr><td colspan="3">No matching coins found.</td></tr>';
+
+  }
+
+}
+
+loadPrices();
+
+setInterval(loadPrices, 60000);
+
+</script>
+
+</body>
+
+</html>
